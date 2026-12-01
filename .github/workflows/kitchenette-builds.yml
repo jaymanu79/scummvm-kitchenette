@@ -1,6 +1,10 @@
 # Builds of the Kitchenette fork (Director engine only), attached to each run:
 #  - scummvm-kitchenette-deb: Ubuntu package, installs to /opt/scummvm-kitchenette
-#  - scummvm-kitchenette-apk: Android debug APK (arm64-v8a), installs next to the official app
+#  - scummvm-kitchenette-apk-<abi>: Android release APK, app "Kitchenette" (org.scummvm.kitchenette),
+#    installs next to the official ScummVM. arm64-v8a for recent phones, armeabi-v7a for
+#    32-bit Android TV boxes such as the Mi Box 4.
+#    Signed with the KITCHENETTE_KEYSTORE / KITCHENETTE_KEYSTORE_PASSWORD secrets when they
+#    are set (keystore as base64, key alias "kitchenette"), else with a key made for the run.
 name: Kitchenette builds
 
 on:
@@ -14,8 +18,6 @@ permissions:
 env:
   NDK_VERSION: 23.2.8568313
   ANDROID_API: 21
-  ABI: arm64-v8a
-  TRIPLE: aarch64-linux-android
 
 jobs:
   deb:
@@ -69,6 +71,12 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a]
+    env:
+      ABI: ${{ matrix.abi }}
     steps:
       - uses: actions/checkout@v6
 
@@ -123,11 +131,32 @@ jobs:
             --enable-freetype2 --enable-png --enable-zlib \
             --disable-debug --enable-release
 
-      - name: Build the APK
-        run: make -j"$(nproc)"
+      - name: Build the release APK
+        run: make -j"$(nproc)" androidrelease
+
+      - name: Sign the APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KITCHENETTE_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KITCHENETTE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > /tmp/release.jks
+          else
+            echo "::warning::No KITCHENETTE_KEYSTORE secret: signing with a key made for this run, updates will need an uninstall"
+            KEYSTORE_PASSWORD="$(head -c 18 /dev/urandom | base64)"
+            keytool -genkeypair -keystore /tmp/release.jks -alias kitchenette -keyalg RSA -keysize 2048 \
+              -validity 20000 -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -dname "CN=Kitchenette"
+          fi
+          APKSIGNER="$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/ | sort -V | tail -1)apksigner"
+          VERSION="$(git log -1 --format=%cd --date=format:%Y%m%d).$(git rev-parse --short HEAD)"
+          OUT="Kitchenette-${VERSION}-${ABI}.apk"
+          "$APKSIGNER" sign --ks /tmp/release.jks --ks-key-alias kitchenette \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "$OUT" ScummVM-release-unsigned.apk
+          "$APKSIGNER" verify "$OUT"
+          rm -f /tmp/release.jks
 
       - uses: actions/upload-artifact@v6
         with:
-          name: scummvm-kitchenette-apk
-          path: ScummVM-debug.apk
+          name: scummvm-kitchenette-apk-${{ matrix.abi }}
+          path: Kitchenette-*.apk
           if-no-files-found: error
