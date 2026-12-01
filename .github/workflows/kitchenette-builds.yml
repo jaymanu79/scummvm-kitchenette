@@ -96,12 +96,14 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/android-deps
-          key: android-deps-${{ env.NDK_VERSION }}-${{ env.ABI }}-freetype-2.13.3-libpng-1.6.44-oboe-1.11.0
+          key: android-deps-${{ env.NDK_VERSION }}-${{ env.ABI }}-api${{ matrix.abi == 'armeabi-v7a' && '16' || '21' }}-freetype-2.13.3-libpng-1.6.44-oboe-1.11.0
 
       - name: Build FreeType, libpng and Oboe for Android
         if: steps.deps-cache.outputs.cache-hit != 'true'
         run: |
           PREFIX="$HOME/android-deps"
+          # Same API level as ScummVM's configure: 16 for 32-bit ARM, 21 for 64-bit
+          if [ "$ABI" = armeabi-v7a ]; then ANDROID_API=16; fi
           CMAKE_ARGS="-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake \
             -DANDROID_ABI=$ABI -DANDROID_PLATFORM=$ANDROID_API -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX=$PREFIX -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON"
