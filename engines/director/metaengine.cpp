@@ -97,8 +97,8 @@ static const ADExtraGuiOptionsMap optionsList[] = {
 	{
 		GAMEOPTION_PACE_UPDATESTAGE,
 		{
-			_s("Spread screen updates like a 1990s PC"),
-			_s("When a game refreshes the screen many times in a frame, space those refreshes over the frame so that each step can be seen, as on the slower machines of the time"),
+			_s("Play at the speed of a 1990s PC"),
+			_s("Limit animations to 30 frames per second and space the screen refreshes of a frame over its duration, as the machines of the time did"),
 			"pace_updatestage",
 			true,
 			0,

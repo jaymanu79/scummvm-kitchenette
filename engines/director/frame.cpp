@@ -1341,6 +1341,11 @@ void Frame::readMainChannelsD6(Common::MemoryReadStreamEndian &stream, uint16 of
 		error("Frame::readMainChannelsD6(): Read %" PRId64 " extra bytes", stream.pos() - finishPosition);
 	}
 
+	// A builtin palette with member 0 is the first builtin one, System - Mac,
+	// as in the palette field of bitmap cast members (Kitchenette's lavomatic
+	// switches to it before showing the round title tiles).
+	if (_mainChannels.palette.paletteId.castLib == -1 && _mainChannels.palette.paletteId.member == 0)
+		_mainChannels.palette.paletteId = CastMemberID(kClutSystemMac, -1);
 	// The castLib and member of the palette channel can come in separate
 	// deltas (e.g. only castLib changes from -1 to 0), so check the empty
 	// channel marker on the combined value as well.

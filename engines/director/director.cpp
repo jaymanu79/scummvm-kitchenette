@@ -307,6 +307,11 @@ Common::Error DirectorEngine::run() {
 	gameQuirks(_gameDescription->desc.gameId, _gameDescription->desc.platform);
 	_paceUpdateStage = !strcmp(_gameDescription->desc.gameId, "kitchenette") &&
 		(!ConfMan.hasKey("pace_updatestage") || ConfMan.getBool("pace_updatestage"));
+	// Kitchenette asks for 120 fps in some animations (the shrinking
+	// appliances after the intro), which the PCs of the time could not
+	// draw: they ran at a few dozen frames per second at best.
+	if (_paceUpdateStage)
+		_fpsLimit = 30;
 	// Mix in all the saved files for the current target
 	// Assign higher priority to save games to load them before original game files
 	SearchMan.add(kSavedFilesArchive, new SavedArchive(_targetName), 1);
