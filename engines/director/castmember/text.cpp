@@ -701,6 +701,19 @@ Datum TextCastMember::getField(int field) {
 	case kTheText:
 		d = getText().encode(Common::kUtf8);
 		break;
+	case kTheHeight:
+		// An adjust-to-fit field grows with its text, and so does its height
+		// (Kitchenette centres its questions with it: they were drawn low).
+		if (_type == kCastText && _textType == kTextTypeAdjustToFit && !_ftext.empty() && g_director->getCurrentWindow()) {
+			Graphics::MacFont macFont(_fontId, _fontSize, _textSlant);
+			Common::Rect bbox(_initialRect.width(), _initialRect.height());
+			Graphics::MacWidget *widget = createWindowOrWidget(bbox, bbox, &macFont);
+			d = widget->_dims.height();
+			delete widget;
+			break;
+		}
+		d = CastMember::getField(field);
+		break;
 	case kTheTextAlign:
 		d.type = STRING;
 		switch (_textAlign) {

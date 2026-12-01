@@ -209,6 +209,15 @@ void DirectorEngine::setPalette(const byte *palette, uint16 count) {
 }
 
 void DirectorEngine::shiftPalette(int startIndex, int endIndex, bool reverse) {
+	// The first and last entries of a 256-color palette (white and black)
+	// belong to the system and are never animated, even when the cycling
+	// range includes them. Kitchenette's TV snow cycles colors 237-255: the
+	// black outside the rounded screen corners flashed white otherwise.
+	if (_currentPaletteLength == 256) {
+		startIndex = MAX(startIndex, 1);
+		endIndex = MIN(endIndex, 254);
+	}
+
 	if (startIndex == endIndex)
 		return;
 
