@@ -94,6 +94,17 @@ static const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_PACE_UPDATESTAGE,
+		{
+			_s("Spread screen updates like a 1990s PC"),
+			_s("When a game refreshes the screen many times in a frame, space those refreshes over the frame so that each step can be seen, as on the slower machines of the time"),
+			"pace_updatestage",
+			true,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 

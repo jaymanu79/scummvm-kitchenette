@@ -532,6 +532,16 @@ void Score::updateCurrentFrame() {
 }
 
 void Score::updateNextFrameTime() {
+	// Schedule frames from the previous deadline rather than from now, so
+	// that the time spent drawing and waiting for the display does not add
+	// up: at 20 fps, frames were 66 ms apart instead of 50. Only when the
+	// previous deadline is less than a frame ago, to not rush after a wait.
+	uint32 prevNextFrameTime = _nextFrameTime;
+	uint32 nowT = g_system->getMillis();
+	auto frameBase = [&]() {
+		uint32 period = 1000 / MAX<int>(1, _currentFrameRate);
+		return (prevNextFrameTime && nowT >= prevNextFrameTime && nowT - prevNextFrameTime < period) ? prevNextFrameTime : nowT;
+	};
 	byte tempo = _currentFrame->_mainChannels.tempo ? _currentFrame->_mainChannels.tempo : _currentFrame->_mainChannels.scoreCachedTempo;
 	// puppetTempo is overridden by changes in score tempo
 	bool puppetTempoFps = false;
@@ -550,7 +560,7 @@ void Score::updateNextFrameTime() {
 		_currentFrameRate = _puppetTempo;
 		if (_vm->_fpsLimit)
 			_currentFrameRate = MIN(_vm->_fpsLimit, _currentFrameRate);
-		_nextFrameTime = g_system->getMillis() + 1000.0 / (float)_currentFrameRate;
+		_nextFrameTime = frameBase() + 1000.0 / (float)_currentFrameRate;
 	} else if (tempo) {
 		if (_version < kFileVer600) {
 			const bool waitForClickOnly = _version < kFileVer300;
@@ -571,7 +581,7 @@ void Score::updateNextFrameTime() {
 				_currentFrameRate = tempo;
 				if (_vm->_fpsLimit)
 					_currentFrameRate = MIN(_vm->_fpsLimit, _currentFrameRate);
-				_nextFrameTime = g_system->getMillis() + 1000.0 / (float)_currentFrameRate;
+				_nextFrameTime = frameBase() + 1000.0 / (float)_currentFrameRate;
 				debugC(5, kDebugEvents, "Score::updateNextFrameTime(): setting _nextFrameTime to %d based on a framerate of %d", _nextFrameTime, _currentFrameRate);
 			} else {
 				if (tempo == 128) {
@@ -626,7 +636,7 @@ void Score::updateNextFrameTime() {
 				_currentFrameRate = tempoCuePoint;
 				if (_vm->_fpsLimit)
 					_currentFrameRate = MIN(_vm->_fpsLimit, _currentFrameRate);
-				_nextFrameTime = g_system->getMillis() + 1000.0 / (float)_currentFrameRate;
+				_nextFrameTime = frameBase() + 1000.0 / (float)_currentFrameRate;
 				debugC(5, kDebugEvents, "Score::updateNextFrameTime(): setting _nextFrameTime to %d based on a framerate of %d", _nextFrameTime, _currentFrameRate);
 			} else {
 				// Wait for a digital video in a channel to finish playing
@@ -636,12 +646,21 @@ void Score::updateNextFrameTime() {
 			}
 		}
 	} else {
-		_nextFrameTime = g_system->getMillis() + 1000.0 / (float)_currentFrameRate;
+		_nextFrameTime = frameBase() + 1000.0 / (float)_currentFrameRate;
 	}
 	_lastTempo = tempo;
 
 	if (debugChannelSet(-1, kDebugSlow))
 		_nextFrameTime += 1000;
+
+	// Time spent spreading updateStage calls over the last frame
+	// (see LB::b_updateStage) is taken off this frame.
+	if (g_director->_paceDebt) {
+		uint32 now = g_system->getMillis();
+		if (_nextFrameTime > now)
+			_nextFrameTime -= MIN(g_director->_paceDebt, _nextFrameTime - now);
+		g_director->_paceDebt = 0;
+	}
 }
 
 void Score::update() {

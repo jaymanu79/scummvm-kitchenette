@@ -33,6 +33,7 @@
 
 #define GAMEOPTION_GAMMA_CORRECTION GUIO_GAMEOPTIONS1
 #define GAMEOPTION_TRUE_COLOR GUIO_GAMEOPTIONS2
+#define GAMEOPTION_PACE_UPDATESTAGE GUIO_GAMEOPTIONS3
 
 namespace Common {
 class MacResManager;
@@ -224,6 +225,13 @@ public:
 	void setCursor(DirectorCursor type);
 	void draw();
 	uint32 _lastUpdateStagePresent = 0;
+	// updateStage pacing (see LB::b_updateStage)
+	bool _paceUpdateStage = false;
+	uint32 _paceFrameKey = 0;
+	uint32 _paceCycleStart = 0;
+	uint32 _paceCalls = 0;
+	uint32 _pacePrevCalls = 0;
+	uint32 _paceDebt = 0;
 
 	Graphics::Primitives *getInkPrimitives();
 	uint32 getColorBlack();

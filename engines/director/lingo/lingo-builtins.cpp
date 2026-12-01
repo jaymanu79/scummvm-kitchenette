@@ -3746,6 +3746,33 @@ void LB::b_updateStage(int nargs) {
 		g_director->_wm->draw();
 	}
 
+	// On the machines of the time, each updateStage took a few milliseconds,
+	// so a frame that moves its sprites one by one showed every step (the
+	// letters of Kitchenette's titles slide in one after another). Here all
+	// steps happen in the same millisecond and only the last one is ever
+	// shown. Optionally, spread the calls over the first three quarters of
+	// the frame, guessing their number from the previous frame. The time
+	// spent is taken off the next frame, so the frame rate does not change.
+	if (g_director->_paceUpdateStage && score->_currentFrameRate) {
+		uint32 t = g_system->getMillis();
+		if (score->_nextFrameTime != g_director->_paceFrameKey) {
+			g_director->_paceFrameKey = score->_nextFrameTime;
+			g_director->_pacePrevCalls = g_director->_paceCalls;
+			g_director->_paceCalls = 0;
+			g_director->_paceCycleStart = t;
+		}
+		g_director->_paceCalls++;
+		int expectedLeft = (int)g_director->_pacePrevCalls - (int)g_director->_paceCalls;
+		uint32 deadline = g_director->_paceCycleStart + 750 / score->_currentFrameRate;
+		if (expectedLeft > 0 && deadline > t) {
+			uint32 step = MIN<uint32>((deadline - t) / (expectedLeft + 1), 20);
+			if (step) {
+				g_system->delayMillis(step);
+				g_director->_paceDebt += step;
+			}
+		}
+	}
+
 	if (debugChannelSet(-1, kDebugFewFramesOnly)) {
 		g_director->_framesRan++;
 		warning("LB::b_updateStage(): ran frame %0d", g_director->_framesRan);

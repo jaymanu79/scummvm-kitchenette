@@ -443,6 +443,8 @@ DetectedGame DirectorMetaEngineDetection::toDetectedGame(const ADDetectedGame &a
 		game.appendGUIOptions(Common::getGameGUIOptionsDescription(GAMEOPTION_GAMMA_CORRECTION));
 	if (!(desc->desc.flags & Director::GF_TRUECOLOR))
 		game.appendGUIOptions(Common::getGameGUIOptionsDescription(GAMEOPTION_TRUE_COLOR));
+	if (!strcmp(desc->desc.gameId, "kitchenette"))
+		game.appendGUIOptions(Common::getGameGUIOptionsDescription(GAMEOPTION_PACE_UPDATESTAGE));
 
 	return game;
 }
