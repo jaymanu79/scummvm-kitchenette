@@ -624,7 +624,10 @@ void Sprite::setCast(CastMemberID memberID, bool replaceDims) {
 			}
 		}
 
-		if (replaceDims) {
+		// Rich text can't be stretched: changing the member of a sprite
+		// gives it the size of the new text, even when the sprite was
+		// stretched in the score (Kitchenette's auction prizes were cut off).
+		if (replaceDims || _cast->_type == kCastRichText) {
 			Common::Rect dims = _cast->getInitialRect();
 			switch (_cast->_type) {
 			case kCastShape:
