@@ -1759,6 +1759,12 @@ void Cast::loadCastData(Common::SeekableReadStreamEndian &stream, uint16 id, Res
 		loadCastInfo(castInfoStream, id);
 		free(data);
 	}
+
+	// Palettes are registered when loaded, which loadCastInfo() does for
+	// members with an info block. Members without one must be loaded here,
+	// or score frames using them silently keep the previous palette.
+	if (target && target->_type == kCastPalette)
+		target->load();
 }
 
 struct LingoContextEntry {
