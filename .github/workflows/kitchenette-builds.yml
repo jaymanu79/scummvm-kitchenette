@@ -62,10 +62,11 @@ jobs:
           } > "$PKG/DEBIAN/control"
           dpkg-deb --root-owner-group --build "$PKG" "scummvm-kitchenette_${VERSION}_amd64.deb"
 
-      - uses: actions/upload-artifact@v6
+      # archive: false keeps the file as is: the download is the .deb, not a zip
+      - uses: actions/upload-artifact@v7
         with:
-          name: scummvm-kitchenette-deb
           path: scummvm-kitchenette_*.deb
+          archive: false
           if-no-files-found: error
 
   apk:
@@ -157,8 +158,9 @@ jobs:
           "$APKSIGNER" verify "$OUT"
           rm -f /tmp/release.jks
 
-      - uses: actions/upload-artifact@v6
+      # archive: false keeps the file as is: the download is the .apk, not a zip
+      - uses: actions/upload-artifact@v7
         with:
-          name: scummvm-kitchenette-apk-${{ matrix.abi }}
           path: Kitchenette-*.apk
+          archive: false
           if-no-files-found: error
