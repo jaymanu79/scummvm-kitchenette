@@ -141,3 +141,5 @@ mini-jeux (grille-pain, lave-linge, tourne-disque) avec leurs lettres, score, en
    (`PlayRepSound` ← `ChangeDisqueRep` ← `DisqueAnim`). Les sons des réponses sont déchargés par
    `IncrSequence` alors que l'animation du disque tourne encore. Vu une fois, après des appuis au hasard.
 2. Vérifier à l'oreille le son Miles (testé seulement par le timing des animations).
+3. **Certificat du gagnant** : affiche « Joueur2 » au lieu du vrai nom. Ce texte enrichi (Director 6) est montré
+   avec l'image enregistrée en 1997, ScummVM ne redessine pas le texte quand le jeu le change. Pas prioritaire.
