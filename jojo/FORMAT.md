@@ -27,6 +27,18 @@ les plus longues du CD, à respecter (une réponse trop longue sort de son empla
 Seuls les caractères dessinés dans les alphabets du jeu s'affichent : lettres, chiffres, accents français,
 ponctuation courante. Éviter les symboles rares et les emojis.
 
+### Encodage
+
+- Le fichier `.md` s'écrit en **UTF-8** (le défaut de vi et de tous les éditeurs actuels).
+- L'outil de conversion le traduira dans le jeu de caractères du jeu (Windows-1252, comme
+  « Faites vos questions » sous Windows ; le jeu les convertit ensuite en codes Mac pour ses alphabets).
+- Caractères dessinés dans les alphabets et donc sûrs : toutes les lettres accentuées françaises, minuscules et
+  majuscules (à â ä ç é è ê ë î ï ô ö ù û ü ÿ, À É È Ç Ô…), œ Œ æ Æ, « », guillemets “ ” ‘ ’, apostrophe ' ou ’,
+  points de suspension …, tirets – —, ° et §.
+- À éviter : emojis, alphabets non latins, lettres d'Europe de l'Est (ł, ő, č…), symboles mathématiques.
+  Le symbole € n'existait pas en 1997 : l'emplacement correspondant des alphabets n'est pas un €.
+  L'outil signalera tout caractère impossible au lieu de l'afficher de travers.
+
 | Appareil | Réponses | Longueur max d'une réponse |
 |---|---|---|
 | Grille-pain (G) | 3 à 5 | 17 |
