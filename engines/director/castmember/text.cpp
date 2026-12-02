@@ -698,11 +698,20 @@ Datum TextCastMember::getField(int field) {
 	case kTheHeight:
 		// An adjust-to-fit field grows with its text, and so does its height
 		// (Kitchenette centres its questions with it: they were drawn low).
-		if (_type == kCastText && _textType == kTextTypeAdjustToFit && !_ftext.empty() && g_director->getCurrentWindow()) {
+		// Kitchenette also centres its fixed Big Kitch clue fields with their
+		// height, which only works if it is the height of the text: they were
+		// stuck to the top of their TV. Kept to this game, as Director's own
+		// behaviour for fixed fields is not known.
+		if (_type == kCastText && !_ftext.empty() && g_director->getCurrentWindow() &&
+				(_textType == kTextTypeAdjustToFit ||
+				 (_textType == kTextTypeFixed && !strcmp(g_director->getGameId(), "kitchenette")))) {
 			Graphics::MacFont macFont(_fontId, _fontSize, _textSlant);
 			Common::Rect bbox(_initialRect.width(), _initialRect.height());
 			Graphics::MacWidget *widget = createWindowOrWidget(bbox, bbox, &macFont);
-			d = widget->_dims.height();
+			if (_textType == kTextTypeFixed)
+				d = ((Graphics::MacText *)widget)->getTextHeight();
+			else
+				d = widget->_dims.height();
 			delete widget;
 			break;
 		}
