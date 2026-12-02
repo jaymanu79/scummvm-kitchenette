@@ -342,6 +342,16 @@ Common::Error DirectorEngine::run() {
 	_lingo = new Lingo(this);
 	_lingo->switchStateFromWindow();
 
+	// Kitchenette keeps the developers' question modes: its INITS script only
+	// sets gMode to #normal when it is still void. Preset it to #exhaustive,
+	// hidden from clearGlobals, which the game calls between its movies.
+	if (!strcmp(_gameDescription->desc.gameId, "kitchenette") && ConfMan.hasKey("exhaustive_questions") && ConfMan.getBool("exhaustive_questions")) {
+		Datum mode(Common::String("exhaustif"));
+		mode.type = SYMBOL;
+		mode.ignoreGlobal = true;
+		_lingo->_globalvars["gMode"] = mode;
+	}
+
 	if (getGameGID() == GID_TEST) {
 		_currentWindow->runTests();
 		return Common::kNoError;

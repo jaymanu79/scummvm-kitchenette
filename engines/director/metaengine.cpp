@@ -105,6 +105,17 @@ static const ADExtraGuiOptionsMap optionsList[] = {
 			0
 		}
 	},
+	{
+		GAMEOPTION_EXHAUSTIVE_QUESTIONS,
+		{
+			_s("Ask every question of the theme (test mode)"),
+			_s("Use the developers' exhaustive mode: each sequence asks all the questions of the chosen theme and appliance, and the game never goes to the auction"),
+			"exhaustive_questions",
+			false,
+			0,
+			0
+		}
+	},
 	AD_EXTRA_GUI_OPTIONS_TERMINATOR
 };
 
