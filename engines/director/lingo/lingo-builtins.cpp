@@ -3716,6 +3716,17 @@ void LB::b_updateStage(int nargs) {
 	}
 
 	score->updateWidgets(movie->_videoPlayback);
+
+	// updateStage in startMovie shows the first frame of the new movie: it
+	// also takes that frame's palette, not the one left by the previous
+	// movie (Kitchenette's auction plays a voice-over before frame 1).
+	if (window->_newMovieStarted && score->_currentFrame && !score->_puppetPalette) {
+		CastMemberID previous = g_director->_lastPalette;
+		score->setLastPalette();
+		if (g_director->_lastPalette != previous)
+			g_director->setPalette(g_director->_lastPalette);
+	}
+
 	if (window->_puppetTransition) {
 		window->playTransition(score->getCurrentFrameNum(), kRenderModeNormal, window->_puppetTransition->duration, window->_puppetTransition->area, window->_puppetTransition->chunkSize, window->_puppetTransition->type, score->_currentFrame->_mainChannels.scoreCachedPaletteId);
 		delete window->_puppetTransition;
