@@ -28,6 +28,9 @@ Pour la documentation générale de ScummVM, voir le [README officiel](https://g
 | `engines/director/graphics.cpp` (cycle de couleurs) | Le cycle de couleurs ne touche jamais les entrées 0 et 255 de la palette (blanc et noir, réservés au système) : la neige de télé avant les questions fait tourner les couleurs 237 à 255, et le noir autour des coins arrondis de l'écran clignotait en blanc. |
 | `engines/director/castmember/text.cpp` | La hauteur d'un champ texte « ajusté au contenu » suit son texte : le jeu centre les questions avec, elles s'affichaient trop bas. |
 | `engines/director/director.cpp`, `metaengine.cpp`, `detection.cpp` (option) | Option « Ask every question of the theme (test mode) », décochée par défaut : active le mode exhaustif laissé par les développeurs. Chaque séquence pose toutes les questions du thème et de l'appareil tirés, et le jeu ne passe jamais à la vente aux enchères. Pratique pour relire toutes les questions. |
+| `engines/director/util.cpp`, `movie.cpp` (casts externes) | Un cast externe est cherché d'abord avec les extensions de cast (.cst, .cxt), puis de film : la cuisine (écran du gagnant) chargeait le film `generic.dxr` à la place du cast `generic.cxt`, d'où l'erreur `getAt` à la fin de la partie. |
+| `engines/director/lingo/lingo-bytecode.cpp` | `set the textStyle of word i of member "nom"` : le champ peut être donné par son nom (message de fin du générique). |
+| `graphics/macgui/mactext-canvas.cpp`, `engines/director/castmember/text.cpp` | Changer le style d'un mot d'un champ ne fait plus perdre les espaces aux endroits où le texte passe à la ligne, ni les retours à la ligne. |
 | `engines/director/castmember/digitalvideo.cpp` | Vidéos synchronisées : saute les images en retard au lieu de les jouer en accéléré (logo Le Lab). En 256 couleurs, les images sont recalées sur la palette de la scène quand elle change au démarrage de la vidéo (logo Kitchenette inversé sinon). |
 | `engines/director/lingo/lingo-builtins.cpp`, `director.h` | `updateStage` n'affiche l'écran qu'une fois par rafraîchissement (60 Hz) : le jeu l'appelle pour chaque lettre des titres « QUESTION N », ce qui attendait la synchro écran à chaque fois et rendait l'animation saccadée. |
 | `engines/director/score.cpp` | Director 6 : un sprite modifié par le Lingo sans `puppetSprite` (« auto-puppet ») rend la main au score à la fin de sa plage. Corrige les lettres en pavés. |
@@ -82,7 +85,50 @@ installée suffisent, sinon `--extrapath=/usr/share/scummvm`.
   Réaffectables dans Options du jeu → Raccourcis → « Kitchenette buzzers » : n'importe quelle touche, bouton de
   souris ou bouton de manette. ScummVM ne gère qu'une manette à la fois.
   Attention : la touche choisie tape la lettre du buzzer (a, n ou p) aussi pendant la saisie des noms.
-- **Échap** : pause.
+- **Échap** : pause. Dans la pause : **↑ / ↓** volume, **C** continuer, **R** rejouer, **Q** quitter (générique).
+- **Pause** (touche F15 / Pause du clavier) : pause simple.
+- **Ctrl+Q** : quitter.
+- Écran du gagnant à la fin : **Espace** pour le générique, **R** pour rejouer.
+- Questions de Jojo : **↑ / ↓** pour faire défiler, **Entrée** pour valider.
+
+### Raccourcis des développeurs
+
+Laissés dans le jeu d'origine, sur l'écran de la mosaïque des thèmes :
+
+- **Maj+E** : aller directement à la vente aux enchères.
+- **Maj+K** : aller à la Big Kitch (finale).
+- **Maj+C** : aller à la cuisine (écran du gagnant), puis au générique.
+- **Lettre d'appareil puis clic sur la mosaïque** : impose l'appareil de la séquence.
+  G grille-pain, L machine à laver, D platine disque, M magnéto, H horloge, R radio, T théière, F frigo.
+
+Ces sauts ne préparent pas la partie (scores, appareils gagnés) : certains écrans peuvent mal se comporter.
+
+### Réglages cachés (Lingo.ini)
+
+Le projecteur exécute `Lingo.ini` (à la racine du jeu) au démarrage, et ScummVM aussi. Ajouter des lignes `set …`
+avant le `end` final. Le fichier a des fins de ligne Mac (CR) : dans vi, l'ouvrir avec `:e ++ff=mac`.
+
+| Variable | Défaut | Effet |
+|---|---|---|
+| `gNbQuestParSeq` | 4 | questions par séquence |
+| `gNbSeqParManche` | 2 | séquences par manche |
+| `gRapportPerte` | 5 | une mauvaise réponse fait perdre le gain divisé par ce nombre |
+| `gTempsElimination` | 100 | blocage d'un joueur qui s'est trompé, en 60e de seconde |
+| `gMode` | `#normal` | `#exhaustif` (comme l'option), `#record` (écrit OUT.TXT), `#predefini` (rejoue IN.TXT) |
+| `gForcerAcces` | — | `"Mosaic"`, `"Encheres"`, `"Big Kitch"` ou `"Cuisines"` : démarre directement là |
+| `gForcerNombreJoueurs` | — | nombre de joueurs (noms automatiques) |
+| `gForcerManche`, `gForcerSeq`, `gForcerQuest` | — | manche, séquence et question de départ |
+| `gForcerScoresJoueurs` | — | scores de départ, par exemple `[1500, 900, 400]` |
+| `gForcerObjetsJoueurs` | — | appareils déjà gagnés par joueur (format non vérifié) |
+
+Exemple, les enchères à 3 joueurs :
+
+```
+set gForcerAcces = "Encheres"
+set gForcerNombreJoueurs = 3
+set gForcerManche = 1
+set gForcerScoresJoueurs = [1500, 900, 400]
+```
 
 ## Ce qui marche
 

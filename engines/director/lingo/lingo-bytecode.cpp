@@ -991,7 +991,13 @@ void LC::cb_v4theentityassign() {
 			} else {
 				Datum castLib = g_lingo->pop();
 				Datum fieldID = g_lingo->pop();
-				fieldRef = Datum(CastMemberID(fieldID.asInt(), castLib.asInt()));
+				if (fieldID.type == INT || fieldID.type == FLOAT) {
+					fieldRef = Datum(CastMemberID(fieldID.asInt(), castLib.asInt()));
+				} else {
+					// The field can be given by name, as in
+					// set the textStyle of word i of member "Credit1" to "bold"
+					fieldRef = Datum(fieldID.asMemberID(kCastTypeAny, castLib.asInt()));
+				}
 			}
 			fieldRef.type = FIELDREF;
 			Datum chunkRef = readChunkRef(fieldRef);

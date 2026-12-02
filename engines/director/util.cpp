@@ -971,6 +971,19 @@ Common::Path findMoviePath(const Common::String &path, bool currentFolder, bool 
 	return result;
 }
 
+Common::Path findCastPath(const Common::String &path) {
+	if (g_director->getVersion() < 500)
+		return findMoviePath(path);
+
+	// A protected cast keeps its .cst name in the movie but is shipped as
+	// .cxt. Try cast extensions first: Kitchenette has both generic.dxr and
+	// generic.cxt, and the movie was loaded in place of the cast.
+	const char *extsD5[] = { ".CST", ".CXT", ".DIR", ".DXR", ".EXE", nullptr };
+	const char *extsD6[] = { ".CST", ".CXT", ".CCT", ".DIR", ".DXR", ".DCR", ".DCT", ".EXE", nullptr };
+
+	return findPath(path, true, true, false, g_director->getVersion() < 600 ? extsD5 : extsD6);
+}
+
 Common::Path findXLibPath(const Common::String &path, bool currentFolder, bool searchPaths) {
 	const char *extsD3[] = { ".DLL", nullptr };
 	const char *extsD5[] = { ".DLL", ".X16", ".X32", nullptr };
