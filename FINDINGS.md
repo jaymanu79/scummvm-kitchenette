@@ -107,10 +107,6 @@ Fork commits: `https://github.com/jaymanu79/scummvm-kitchenette/commit/<hash>`
 - The alpha channel was dropped: the transparent area became an opaque block and white text (mapped to the transparent index) vanished.
 - We build the 8-bit image from the alpha channel and keep opaque pixels off the transparent index.
 
-**Known, not fixed: rich text (RTE) is never re-rendered**
-- It is drawn from its prerendered picture, so changing its text from Lingo has no visible effect.
-- Kitchenette's winner certificate shows the placeholder name instead of the player's.
-
 ## 5. Lingo
 
 **Chunk assignments to a field given by name** (43926193)
@@ -124,6 +120,12 @@ Fork commits: `https://github.com/jaymanu79/scummvm-kitchenette/commit/<hash>`
 - The lookup found the movie file first and loaded it in place of the cast.
 - We now try cast extensions first: `.cst`, `.cxt`, then `.cct` in D6, before movie extensions.
 
+**Lingo changes to external casts are lost on a movie change** (b235a0b1)
+- ScummVM reloads every external cast from disk when the movie changes.
+- Director keeps a cast library loaded, with the changes Lingo made to it, when the next movie uses it too.
+- Kitchenette writes the winner's name into two fields of `generic.cxt` from the Cuisine movie, then shows them in the generic movie: the certificate showed the placeholder "Joueur2".
+- We keep the text of the field members of external casts when the next movie loads the same cast file. A more complete fix would keep the whole cast loaded.
+
 ## 7. Xtras and detection
 
 - **Stubs**, generated with `director-generate-xobj-stub.py` (47531fec, 03a4bedb):
@@ -134,6 +136,5 @@ Fork commits: `https://github.com/jaymanu79/scummvm-kitchenette/commit/<hash>`
 ## Still open
 
 - "QUESTION N" title letters still look slightly jerky compared with the original.
-- Rich text re-rendering after a text change (see section 4).
 
 Thanks for the Director engine. Without it, this game would simply be lost. I can provide the game data, test builds or traces if any of this is useful.
