@@ -103,6 +103,16 @@ struct TransParams {
 	}
 };
 
+// Text of the field members of external casts, kept across a movie change:
+// Director keeps a cast loaded, with its Lingo changes, when the next movie
+// uses it too.
+struct SavedFieldText {
+	Common::U32String ftext;
+	Common::U32String ptext;
+	Common::String rtext;
+};
+typedef Common::HashMap<Common::String, Common::HashMap<int, SavedFieldText> > ExternalCastTexts;
+
 class Window : public Object<Window> {
 public:
 	Window(int id, bool scrollable, bool resizable, bool editable, Graphics::MacWindowManager *wm, DirectorEngine *vm, bool isStage);
@@ -242,6 +252,7 @@ public:
 	TransParams *_puppetTransition;
 
 	MovieReference _nextMovie;
+	ExternalCastTexts _externalCastTexts;
 	Common::List<MovieReference> _movieStack;
 	bool _newMovieStarted;
 	bool _newMovieFirstDraw;

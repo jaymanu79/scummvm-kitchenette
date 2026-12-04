@@ -35,6 +35,7 @@
 #include "director/score.h"
 #include "director/window.h"
 #include "director/castmember/castmember.h"
+#include "director/castmember/text.h"
 
 namespace Director {
 
@@ -282,6 +283,8 @@ bool Movie::loadArchive() {
 			it._value->loadConfig();
 		it._value->loadCast();
 	}
+	if (_version >= kFileVer500 && !_isEmbedded)
+		restoreExternalCastTexts();
 	_stageColor = _vm->transformColor(_cast->_stageColor);
 	// Need to check if the default palette is valid; if not, assume it's the Mac one.
 	if (g_director->hasPalette(_cast->_defaultPalette)) {
@@ -504,6 +507,56 @@ void Movie::loadSharedCastsFrom(Common::Path &filename) {
 	_sharedCast = new Cast(this, DEFAULT_CAST_LIB, true, false);
 	_sharedCast->setArchive(sharedCast);
 	_sharedCast->loadArchive();
+}
+
+void Movie::saveExternalCastTexts() {
+	ExternalCastTexts &store = _window->_externalCastTexts;
+	store.clear();
+	for (auto &it : _casts) {
+		Cast *cast = it._value;
+		if (!cast->_isExternal || !cast->getArchive() || !cast->_loadedCast)
+			continue;
+		Common::HashMap<int, SavedFieldText> &texts = store[cast->getArchive()->getPathName().toString()];
+		for (auto &m : *cast->_loadedCast) {
+			if (!m._value || m._value->_type != kCastText)
+				continue;
+			TextCastMember *text = (TextCastMember *)m._value;
+			if (!text->isLoaded())
+				continue;
+			SavedFieldText &saved = texts[m._key];
+			saved.ftext = text->_ftext;
+			saved.ptext = text->_ptext;
+			saved.rtext = text->_rtext;
+		}
+	}
+}
+
+void Movie::restoreExternalCastTexts() {
+	ExternalCastTexts &store = _window->_externalCastTexts;
+	for (auto &it : _casts) {
+		Cast *cast = it._value;
+		if (!cast->_isExternal || !cast->getArchive() || !cast->_loadedCast)
+			continue;
+		Common::String path = cast->getArchive()->getPathName().toString();
+		if (!store.contains(path))
+			continue;
+		Common::HashMap<int, SavedFieldText> &texts = store[path];
+		for (auto &m : texts) {
+			CastMember *member = cast->_loadedCast->getValOrDefault(m._key, nullptr);
+			if (!member || member->_type != kCastText)
+				continue;
+			TextCastMember *text = (TextCastMember *)member;
+			text->load();
+			if (text->_ftext == m._value.ftext)
+				continue;
+			debugC(3, kDebugLoading, "Movie::restoreExternalCastTexts(): keeping the text of member %d of %s", m._key, path.c_str());
+			text->_ftext = m._value.ftext;
+			text->_ptext = m._value.ptext;
+			text->_rtext = m._value.rtext;
+			text->setModified(true);
+		}
+	}
+	store.clear();
 }
 
 Common::SharedPtr<Archive> Movie::loadExternalCastFrom(Common::Path &filename) {

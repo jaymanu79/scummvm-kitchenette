@@ -638,6 +638,8 @@ bool Window::loadNextMovie() {
 	if (_currentMovie) {
 		debug(0, "@@@@   Unloading movie '%s' in '%s'", utf8ToPrintable(_currentMovie->getMacName()).c_str(), _currentPath.c_str());
 
+		if (g_director->getVersion() >= 500)
+			_currentMovie->saveExternalCastTexts();
 		delete _currentMovie;
 		_currentMovie = nullptr;
 	}
