@@ -29,9 +29,10 @@ Fork commits: `https://github.com/jaymanu79/scummvm-kitchenette/commit/<hash>`
 - Some D6 scores store castLib -1 for sprites of the movie's internal cast.
 - No such cast library exists, so the sprite was not drawn. Mapping it to the internal cast fixes it.
 
-**Blend is stored as opacity in D6 scores** (9b58f418)
-- The score stores 255 for 100% opacity, while the engine keeps a transparency value (as set by the Lingo `blend` property).
-- A sprite blended at 100% in the score was therefore invisible. We invert the score value for D6 sprites that Lingo has not changed.
+**Score blend only applies with the Blend ink in D6** (eb89a4a8)
+- Kitchenette has score sprites with other inks that carry the blend flag and an amount: the credits text (Background Transparent, 255) and four of the Big Kitch clue screens (Copy, 10). Both are drawn opaque in Director.
+- ScummVM blended them, so the credits were invisible and the clue screens almost black, hiding their text.
+- We first inverted the value (9b58f418), which fixed the credits but not the clue screens. We now ignore the score blend in D6 unless the ink is Blend, or Lingo set the blend.
 
 **puppetTempo in D6** (b5b18ed3)
 - From D6 on, score frame rates are stored as tempo 246 plus a cue value.
