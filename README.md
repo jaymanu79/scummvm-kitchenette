@@ -6,6 +6,48 @@ pas destinés à être proposés tels quels au projet officiel (voir `AI-GUIDELI
 
 Pour la documentation générale de ScummVM, voir le [README officiel](https://github.com/scummvm/scummvm/blob/master/README.md).
 
+## Télécharger et installer
+
+Pas besoin de compiler : la dernière version est sur la page
+**[Releases → latest](https://github.com/jaymanu79/scummvm-kitchenette/releases/latest)**,
+tout en bas dans « Assets ». Prendre le fichier qui correspond à son appareil :
+
+| Fichier | Pour |
+|---|---|
+| `scummvm-kitchenette_…_amd64.deb` | PC sous Ubuntu ou Debian |
+| `Kitchenette-…-arm64-v8a.apk` | téléphone ou tablette Android récent |
+| `Kitchenette-…-armeabi-v7a.apk` | boîtier Android TV 32 bits (Mi Box 4…) ou vieux téléphone |
+
+Le jeu n'est pas fourni : il faut le CD de Kitchenette (version française), ou son image ISO.
+
+### Sur Ubuntu
+
+1. Installer le paquet téléchargé :
+   ```sh
+   sudo apt install ./Téléchargements/scummvm-kitchenette_*_amd64.deb
+   ```
+   Il s'installe à côté de la ScummVM officielle, sans la remplacer.
+2. Insérer le CD, ou double-cliquer sur l'ISO pour l'ouvrir. Il apparaît dans `/media/<votre nom>/`.
+3. Préparer le dossier du jeu (une seule fois) : certains fichiers sont cachés dans l'installeur Windows du CD,
+   la commande les en sort et copie le reste.
+   ```sh
+   kitchenette-install /media/$USER/<nom du CD> ~/Jeux/Kitchenette
+   ```
+4. Lancer `scummvm-kitchenette`, cliquer sur « Ajouter un jeu… » et choisir `~/Jeux/Kitchenette`.
+   À l'avertissement « jeu pas entièrement supporté », choisir « Démarrer quand même ».
+
+### Sur Android (téléphone, tablette, Mi Box)
+
+1. Préparer le dossier du jeu sur un PC, comme aux étapes 2 et 3 ci-dessus. Sans Ubuntu, le script
+   [`kitchenette-install.py`](dists/kitchenette/kitchenette-install.py) marche sur tout PC avec Python 3,
+   Windows et Mac compris : `python3 kitchenette-install.py <dossier du CD> <dossier à créer>`.
+2. Copier ce dossier sur l'appareil : câble USB pour un téléphone, clé USB pour une Mi Box.
+3. Copier l'APK sur l'appareil et l'ouvrir. Android demande d'autoriser l'installation depuis cette source :
+   accepter. L'application s'appelle « Kitchenette » et ne remplace pas la ScummVM officielle.
+4. Dans l'application : « Ajouter un jeu… », choisir le dossier copié, puis « Démarrer quand même ».
+
+Si l'installation d'une nouvelle version est refusée, désinstaller l'ancienne d'abord.
+
 ## Ce que le fork ajoute
 
 | Fichier | Quoi |
@@ -37,15 +79,12 @@ Pour la documentation générale de ScummVM, voir le [README officiel](https://g
 | `engines/director/lingo/lingo-builtins.cpp`, `director.h` | `updateStage` n'affiche l'écran qu'une fois par rafraîchissement (60 Hz) : le jeu l'appelle pour chaque lettre des titres « QUESTION N », ce qui attendait la synchro écran à chaque fois et rendait l'animation saccadée. |
 | `engines/director/score.cpp` | Director 6 : un sprite modifié par le Lingo sans `puppetSprite` (« auto-puppet ») rend la main au score à la fin de sa plage. Corrige les lettres en pavés. |
 
-## Paquets tout faits
+## Paquets compilés
 
-GitHub Actions (`.github/workflows/kitchenette-builds.yml`) compile à chaque push sur `master` :
-
-- **Ubuntu** : `scummvm-kitchenette_*.deb`, installé dans `/opt/scummvm-kitchenette`, lancé par `scummvm-kitchenette`.
-  Ne remplace pas la ScummVM officielle.
-- **Android** : `ScummVM-debug.apk` (arm64), application `org.scummvm.scummvm.debug`, à côté de l'officielle.
-
-Les fichiers sont dans l'onglet Actions → l'exécution → Artifacts.
+GitHub Actions (`.github/workflows/kitchenette-builds.yml`) compile à chaque push sur `master`, puis remplace la
+version « latest » des [Releases](https://github.com/jaymanu79/scummvm-kitchenette/releases/latest)
+par les nouveaux fichiers. Ils restent aussi dans l'onglet Actions → l'exécution → Artifacts (compte GitHub
+nécessaire, effacés au bout de 90 jours).
 
 ## Compiler (Ubuntu)
 
