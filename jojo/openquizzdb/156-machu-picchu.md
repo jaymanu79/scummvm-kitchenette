@@ -141,10 +141,10 @@ Converti automatiquement par jojo/oqdb2jojo.py.
 - [ ] Lloque Yupanqui
 
 ### Quelle est la superficie du « sanctuaire historique de Machu Picchu » ?
-- [ ] 25 km²
-- [ ] 125 km²
-- [ ] 225 km²
-- [x] 325 km²
+- [ ] 25 km carrés
+- [ ] 125 km carrés
+- [ ] 225 km carrés
+- [x] 325 km carrés
 
 ### Quel est le plus proche village du Machu Picchu, à 400 mètres en contrebas ?
 - [ ] Urcos

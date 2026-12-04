@@ -23,6 +23,9 @@ import re
 import sys
 import unicodedata
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from md2jojo import readable  # noqa: E402
+
 LEVELS = ("Débutant", "Confirmé", "Expert")
 LANGS = ("fr", "en", "de", "es", "it", "nl")
 MAX_QUESTION = 180
@@ -50,7 +53,7 @@ def drawable(text):
 def clean(text):
     text = unicodedata.normalize("NFC", text)
     text = text.replace(" ", " ").replace(" ", " ")
-    return re.sub(r"\s+", " ", text).strip()
+    return readable(re.sub(r"\s+", " ", text).strip())
 
 
 def read_header(txt_path):

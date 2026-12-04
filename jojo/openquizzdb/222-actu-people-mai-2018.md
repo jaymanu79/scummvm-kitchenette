@@ -183,7 +183,7 @@ Converti automatiquement par jojo/oqdb2jojo.py.
 - [ ] Geoffrey Degros
 
 ### Avec qui Laury Thilleman, ancienne Miss France, est-elle en couple ?
-- [x] Juan Arbe­laez
+- [x] Juan Arbelaez
 - [ ] Robert de Nola
 - [ ] Santi Santamaria
 - [ ] Martin Berasategui

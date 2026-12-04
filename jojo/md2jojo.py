@@ -86,6 +86,7 @@ def parse_markdown(path):
             if name is None:
                 name = line[2:].strip()
             continue
+        line = readable(line)
         m = re.match(r"\s*- \[( |x|X)\] (.*)$", line)
         if m and current is not None:
             current["answers"].append(m.group(2).strip())
@@ -172,6 +173,18 @@ def question_value(letter, q):
 
 def mac(s):
     return s.encode("mac_roman")
+
+
+def readable(s):
+    """Spell out the few characters the game cannot draw but that read well in words."""
+    s = s.replace("\u00ad", "")  # soft hyphen
+    def unit(m, word):
+        number, name = m.group(1) or "", m.group(2)
+        plural = "s" if re.sub(r"\D", "", number or "2") not in ("0", "1") else ""
+        return f"{number}{name} {word}{plural}"
+    s = re.sub(r"(\d[\d\s,.]*\s?)?(\w+)²", lambda m: unit(m, "carré"), s)
+    s = re.sub(r"(\d[\d\s,.]*\s?)?(\w+)³", lambda m: unit(m, "cube"), s)
+    return s
 
 
 # --- Director RIFX ----------------------------------------------------------------

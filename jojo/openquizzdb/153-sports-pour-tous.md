@@ -38,17 +38,17 @@ Converti automatiquement par jojo/oqdb2jojo.py.
 - [ ] Sept
 - [ ] Treize
 
-### Quelle moto possède la cylindrée la plus adaptée au trial ?
-- [ ] 100 cm³
-- [ ] 150 cm³
-- [ ] 200 cm³
-- [x] 250 cm³
-
 ### En croquet, que devient une boule qui franchit tous les arceaux sans toucher le piquet ?
 - [ ] Pirate
 - [ ] Matelot
 - [x] Corsaire
 - [ ] Capitaine
+
+### Quelle planche de surf pour grosses vagues permet de démarrer très tôt sur la vague ?
+- [x] Gun
+- [ ] Eggs
+- [ ] Fishes
+- [ ] Malibu
 
 ## Platine disque
 
@@ -82,11 +82,11 @@ Converti automatiquement par jojo/oqdb2jojo.py.
 - [ ] 124 heures
 - [x] 144 heures
 
-### Quelle planche de surf pour grosses vagues permet de démarrer très tôt sur la vague ?
-- [x] Gun
-- [ ] Eggs
-- [ ] Fishes
-- [ ] Malibu
+### Où les premiers jeux Olympiques d'hiver ont-ils eu lieu en 1924 ?
+- [ ] Oslo
+- [x] Chamonix
+- [ ] Grenoble
+- [ ] Innsbruck
 
 ## Théière
 
@@ -120,11 +120,11 @@ Converti automatiquement par jojo/oqdb2jojo.py.
 - [ ] En musique
 - [x] Au porte-voix
 
-### Quelle course de fond suédoise emprunte le piste des Dalécarliens ?
-- [x] Vasaloppet
-- [ ] Marcialonga
-- [ ] Dolomitenlauf
-- [ ] Tartu Maraton
+### Quelle moto possède la cylindrée la plus adaptée au trial ?
+- [ ] 100 cm cubes
+- [ ] 150 cm cubes
+- [ ] 200 cm cubes
+- [x] 250 cm cubes
 
 ## Grille-pain
 
@@ -158,11 +158,11 @@ Converti automatiquement par jojo/oqdb2jojo.py.
 - [x] Un virage
 - [ ] Un freinage
 
-### Où les premiers jeux Olympiques d'hiver ont-ils eu lieu en 1924 ?
-- [ ] Oslo
-- [x] Chamonix
-- [ ] Grenoble
-- [ ] Innsbruck
+### Quelle course de fond suédoise emprunte le piste des Dalécarliens ?
+- [x] Vasaloppet
+- [ ] Marcialonga
+- [ ] Dolomitenlauf
+- [ ] Tartu Maraton
 
 ## Radio
 

@@ -82,12 +82,6 @@ Converti automatiquement par jojo/oqdb2jojo.py.
 - [x] Netscape
 - [ ] NetBrowser
 
-### Quelle est la surface approximative du Microsoft Redmond Campus ?
-- [ ] 8 km²
-- [x] 80 km²
-- [ ] 100 000 m²
-- [ ] 900 000 m²
-
 ## Théière
 
 ### Quel nom porte la console de jeux vidéo conçue par Microsoft ?
@@ -157,6 +151,12 @@ Converti automatiquement par jojo/oqdb2jojo.py.
 - [ ] Mojing
 - [ ] Mojung
 - [ ] Motang
+
+### Quelle est la surface approximative du Microsoft Redmond Campus ?
+- [ ] 8 km carrés
+- [x] 80 km carrés
+- [ ] 100 000 m carrés
+- [ ] 900 000 m carrés
 
 ## Radio
 
