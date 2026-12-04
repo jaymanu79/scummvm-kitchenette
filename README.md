@@ -119,6 +119,12 @@ Au lancement, ScummVM prévient que le jeu n'est pas entièrement supporté : ch
 Il faut les fichiers de données de ScummVM (`classicmacfonts.dat`, `fonts.dat`…) : ceux d'une ScummVM
 installée suffisent, sinon `--extrapath=/usr/share/scummvm`.
 
+## Séries de questions Jojo
+
+Le thème Jojo joue les séries de questions du dossier `Jojo` du jeu (fichiers `.cst`). On peut en écrire en
+Markdown (`jojo/FORMAT.md`) puis les convertir avec `jojo/md2jojo.py`. `jojo/openquizzdb/` contient
+289 séries toutes prêtes tirées d'OpenQuizzDB (licence CC BY-SA).
+
 ## Commandes
 
 - **1 / 2 / 3** : nombre de joueurs, puis saisie des noms au clavier + Entrée.

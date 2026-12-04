@@ -232,9 +232,27 @@ maximale : le texte ne doit pas dépasser leur dernier tiret. Elles peuvent rest
 
 Pour le frigo, écrire chaque paire `- gauche = droite`, la partie droite commençant sous le second trait.
 
+## Convertir en série jouable
+
+`md2jojo.py` transforme les fichiers `.md` en séries `.cst` que le jeu lit. Il prend comme modèle la série
+vide du CD (`Jojo/ph.cst`) :
+
+```sh
+python3 jojo/md2jojo.py --template /chemin/du/jeu/Jojo/ph.cst ma-serie.md autre-serie.md sortie/
+```
+
+Copier ensuite les `.cst` de `sortie/` dans le dossier `Jojo` du jeu, à côté de `ph.cst`. Quand la mosaïque
+tombe sur Jojo, le jeu liste toutes les séries du dossier, dans l'ordre alphabétique des noms de fichiers.
+
+L'outil écarte, en le signalant, les questions qui ne respectent pas les règles ci-dessus (nombre et longueur
+des réponses, une seule bonne réponse, caractères impossibles) et prévient quand un appareil a moins de
+5 questions. Le texte est enregistré en Mac Roman, comme dans les casts du jeu.
+
+Chaque question est stockée comme celles du CD : `[question, [réponses], bonne réponse, 0, 0, 1, 200, 1, 0, 0, 0]`
+(pas de son ; pour le frigo, des paires et 0 comme bonne réponse).
+
 ## Ce qui n'est pas encore décidé
 
 - La longueur maximale du nom de la série (la liste de Jojo n'a pas été mesurée).
 - Les points d'une question et l'ordre imposé des réponses : « Faites vos questions » ne les règle pas,
   le format les laisse de côté pour l'instant.
-- L'outil qui transformera ce fichier en série Jojo (`.cst`) reste à écrire.
