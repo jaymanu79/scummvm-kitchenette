@@ -108,6 +108,11 @@ Fork commits: `https://github.com/jaymanu79/scummvm-kitchenette/commit/<hash>`
 - The alpha channel was dropped: the transparent area became an opaque block and white text (mapped to the transparent index) vanished.
 - We build the 8-bit image from the alpha channel and keep opaque pixels off the transparent index.
 
+**Fields shown by several sprites** (37c2acfc)
+- `TextCastMember::setRawText()` only updated the widget of the first channel showing the member, and the glyph mask used for Background Transparent (and the char box mask for Matte and similar inks) also came from that first channel's widget.
+- Kitchenette's auction shows each player's remaining money with two sprites of the same field. When the amount changed, the visible sprite kept the old digits but was drawn through the mask of the new ones: the outline of the old digits showed in black.
+- We update every channel's widget, and take the mask from the channel's own widget.
+
 ## 5. Lingo
 
 **Chunk assignments to a field given by name** (43926193)
