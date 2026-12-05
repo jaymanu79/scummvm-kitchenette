@@ -124,6 +124,10 @@ Fork commits: `https://github.com/jaymanu79/scummvm-kitchenette/commit/<hash>`
 - Kitchenette's Jojo list has 16 field members and creates more when there are more question series.
 - We create fields only, by copying an existing field of the same cast library and clearing its text.
 
+**`clearGlobals` keeps parent script instances** (6e109440)
+- `b_clearGlobals` skips factory objects and parent script instances. Kitchenette's "replay" calls `clearGlobals()` to start again, then creates its player list only if the global is VOID: the previous game's players were kept, and entering the new player's name failed in `getAt`.
+- We keep the exception for factories (and for script objects before D5), and clear parent script instances from D5 on. We do not know which game needed the exception, so this may deserve a check.
+
 ## 6. Cast loading
 
 **External cast lookup** (43926193)
