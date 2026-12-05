@@ -2573,8 +2573,11 @@ void LB::b_clearGlobals(int nargs) {
 	for (auto &it : g_lingo->_globalvars) {
 		if (!it._value.ignoreGlobal) {
 			// For some reason, factory objects are not removed
-			// by this command.
-			if (it._value.type == OBJECT && it._value.u.obj->getObjType() & (kFactoryObj | kScriptObj))
+			// by this command. From D5 on, parent script instances are:
+			// Kitchenette's "replay" clears its globals to start again, and
+			// kept the previous game's players.
+			if (it._value.type == OBJECT && it._value.u.obj->getObjType() &
+					(g_director->getVersion() >= 500 ? kFactoryObj : (kFactoryObj | kScriptObj)))
 				continue;
 			g_lingo->_globalvars.erase(it._key);
 		}
