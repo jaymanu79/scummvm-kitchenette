@@ -125,6 +125,7 @@ void c_callfunc();
 
 void call(const Symbol &targetSym, int nargs, bool allowRetVal);
 void call(const Common::String &name, int nargs, bool allowRetVal);
+void newCastMember(int nargs, bool allowRetVal);
 
 void c_procret();
 void procret();

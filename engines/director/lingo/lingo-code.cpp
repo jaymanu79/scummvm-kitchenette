@@ -54,6 +54,7 @@
 #include "director/window.h"
 #include "director/channel.h"
 #include "director/castmember/castmember.h"
+#include "director/castmember/text.h"
 #include "director/lingo/lingo-builtins.h"
 #include "director/lingo/lingo-code.h"
 #include "director/lingo/lingo-the.h"
@@ -1644,11 +1645,65 @@ void LC::c_callfunc() {
 	LC::call(name, nargs, true);
 }
 
+// new(#type, member) creates an empty member of the given type in that slot;
+// new(#type) uses the first free slot of the first cast library.
+// Only fields are supported: the new field copies the settings of an existing
+// field of the same cast library (Kitchenette fills its Jojo list this way).
+void LC::newCastMember(int nargs, bool allowRetVal) {
+	Movie *movie = g_director->getCurrentMovie();
+	Datum target;
+	if (nargs >= 2) {
+		g_lingo->dropStack(nargs - 2);
+		target = g_lingo->pop();
+	}
+	Datum type = g_lingo->pop();
+	CastMemberID id;
+	if (target.type == CASTREF || target.type == FIELDREF) {
+		id = *target.u.cast;
+	} else if (target.type == INT) {
+		id = CastMemberID(target.asInt(), DEFAULT_CAST_LIB);
+	} else {
+		Cast *cast = movie->getCast(CastMemberID(0, DEFAULT_CAST_LIB));
+		id = CastMemberID(cast ? cast->getNextUnusedID() : 0, DEFAULT_CAST_LIB);
+	}
+	Cast *cast = movie->getCasts()->getValOrDefault(id.castLib, nullptr);
+	Datum result;
+	if (!cast || id.member <= 0) {
+		warning("LC::newCastMember(): no cast library for %s", id.asString().c_str());
+	} else if (type.u.s->equalsIgnoreCase("field")) {
+		CastMember *model = nullptr;
+		for (auto &it : *cast->_loadedCast) {
+			if (it._value && it._value->_type == kCastText && (!model || it._key < model->getID()))
+				model = it._value;
+		}
+		if (!model) {
+			warning("LC::newCastMember(): no field to copy in cast library %d", id.castLib);
+		} else if (cast->duplicateCastMember(model, nullptr, id.member)) {
+			CastMember *member = cast->getCastMember(id.member);
+			if (member)
+				((TextCastMember *)member)->setRawText("");
+			result = Datum(id);
+			result.type = CASTREF;
+		}
+	} else {
+		warning("STUB: LC::newCastMember(): type #%s", type.u.s->c_str());
+	}
+	if (allowRetVal)
+		g_lingo->push(result);
+}
+
 void LC::call(const Common::String &name, int nargs, bool allowRetVal) {
 	if (debugChannelSet(3, kDebugLingoExec))
 		g_lingo->printArgs(name.c_str(), nargs, "call:");
 
 	Symbol funcSym;
+
+	// D5+: new(#type {, member}) creates a cast member
+	if (nargs >= 1 && name.equalsIgnoreCase("new") &&
+			g_lingo->_state->stack[g_lingo->_state->stack.size() - nargs].type == SYMBOL) {
+		newCastMember(nargs, allowRetVal);
+		return;
+	}
 
 	if (nargs > 0) {
 		Datum firstArg = g_lingo->_state->stack[g_lingo->_state->stack.size() - nargs];
