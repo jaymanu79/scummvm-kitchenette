@@ -114,6 +114,11 @@ Fork commits: `https://github.com/jaymanu79/scummvm-kitchenette/commit/<hash>`
 - For example, `set the textStyle of word 2 of field "x"`.
 - The field reference was converted to a member ID only when it was a number.
 
+**`new(#type, member)` is not implemented** (52b0d96f)
+- D5+ `new(#field, member 417 of castLib 1)` creates a cast member. It reached the `new` object method, which left its arguments on the stack: "Builtin 'new' returned extra 2 values".
+- Kitchenette's Jojo list has 16 field members and creates more when there are more question series.
+- We create fields only, by copying an existing field of the same cast library and clearing its text.
+
 ## 6. Cast loading
 
 **External cast lookup** (43926193)
