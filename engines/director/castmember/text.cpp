@@ -437,9 +437,18 @@ void TextCastMember::setRawText(const Common::String &text) {
 	_ftext = formatting + _ptext;
 	_modified = true;
 
+	// Update every sprite showing this member, not only the first one: Kitchenette's
+	// auction shows each player's remaining money with two sprites.
 	Graphics::MacText *target = getWidget();
 	if (target)
 		target->setText(_ftext);
+	Common::Array<Channel *> &channels = g_director->getCurrentMovie()->getScore()->_channels;
+	for (uint i = 0; i < channels.size(); i++) {
+		Channel *channel = channels[i];
+		if (channel->_sprite->_cast == this && channel->_widget && channel->_widget != target &&
+				channel->_sprite->_spriteType == kTextSprite)
+			((Graphics::MacText *)channel->_widget)->setText(_ftext);
+	}
 }
 
 int TextCastMember::getLineCount() {

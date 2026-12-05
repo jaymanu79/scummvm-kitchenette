@@ -172,19 +172,30 @@ DirectorPlotData Channel::getPlotData() {
 			|| _sprite->_ink == kInkTypeAddPin || _sprite->_ink == kInkTypeSub
 			|| _sprite->_ink == kInkTypeSubPin || _sprite->_ink == kInkTypeLight
 			|| _sprite->_ink == kInkTypeBlend) {
-			Graphics::MacText *widget = ((TextCastMember *)_sprite->_cast)->getWidget();
+			Graphics::MacText *widget = getTextWidget();
 			if (widget)
 				pd.srfMask = widget->getCharBoxMask();
 		} else if (_sprite->_ink == kInkTypeTransparent || _sprite->_ink == kInkTypeBackgndTrans
 				|| _sprite->_ink == kInkTypeReverse || _sprite->_ink == kInkTypeGhost
 				|| _sprite->_ink == kInkTypeMask || _sprite->_ink == kInkTypeDark) {
-			Graphics::MacText *widget = ((TextCastMember *)_sprite->_cast)->getWidget();
+			Graphics::MacText *widget = getTextWidget();
 			if (widget)
 				pd.srfMask = widget->getGlyphMask();
 		}
 	}
 
 	return pd;
+}
+
+// The mask must come from this channel's own widget: the cast member's widget may
+// belong to another sprite showing the same member, and may not have been redrawn
+// with the current text yet (Kitchenette's auction showed the outline of the
+// previous digits in black).
+Graphics::MacText *Channel::getTextWidget() {
+	if (_widget && _sprite->_cast && _sprite->_cast->_type == kCastText && _sprite->_spriteType != kButtonSprite &&
+			_sprite->_spriteType != kCheckboxSprite && _sprite->_spriteType != kRadioButtonSprite)
+		return (Graphics::MacText *)_widget;
+	return ((TextCastMember *)_sprite->_cast)->getWidget();
 }
 
 Graphics::ManagedSurface *Channel::getSurface() {

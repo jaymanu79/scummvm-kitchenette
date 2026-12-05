@@ -29,6 +29,7 @@ namespace Graphics {
 	struct Surface;
 	class ManagedSurface;
 	class MacWidget;
+	class MacText;
 }
 
 namespace Director {
@@ -136,6 +137,7 @@ public:
 
 private:
 	Graphics::ManagedSurface *getSurface();
+	Graphics::MacText *getTextWidget();
 	Score *_score;
 };
 
