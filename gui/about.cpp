@@ -75,6 +75,18 @@ static const char *const copyright_text[] = {
 "",
 };
 
+// This build is a fork made for one game: say so first, in both languages
+static const char *const kitchenette_text[] = {
+"",
+"C1""Version spéciale Kitchenette",
+"C0""Cette ScummVM est une version modifiée, faite uniquement pour faire tourner le jeu Kitchenette (Le Lab, Acclaim, 1998). Elle ne contient que le moteur Director, avec des correctifs écrits pour ce jeu. Pour les autres jeux, utilisez la ScummVM officielle : https://www.scummvm.org",
+"C0""Ce n'est pas une version officielle : signalez les problèmes sur https://github.com/jaymanu79/scummvm-kitchenette, pas à l'équipe ScummVM.",
+"",
+"C1""Kitchenette-only build",
+"C0""This is a modified ScummVM, made only to run the game Kitchenette. It contains the Director engine alone, with fixes written for this game. For other games, use the official ScummVM.",
+"C0""Not an official release: please report problems on the fork above, not to the ScummVM team.",
+};
+
 static const char *const gpl_text[] = {
 "",
 "C0""This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.",
@@ -122,6 +134,9 @@ void AboutDialog::buildLines() {
 	Common::U32String date = Common::U32String::format(_("(built on %s with %s)"), gScummVMBuildDate, gScummVMCompiler);
 	#endif
 	addLine(Common::U32String("C2") + date);
+
+	for (i = 0; i < ARRAYSIZE(kitchenette_text); i++)
+		addLine(Common::U32String(kitchenette_text[i], Common::kUtf8));
 
 	for (i = 0; i < ARRAYSIZE(copyright_text); i++)
 		addLine(Common::U32String(copyright_text[i]));
