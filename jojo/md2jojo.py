@@ -36,12 +36,15 @@ APPLIANCES = {
     "radio": "R", "r": "R",
     "théière": "T", "theiere": "T", "t": "T",
     "frigo": "F", "réfrigérateur": "F", "f": "F",
+    # The magnetophone reads its answers from sounds of the CD: not convertible
+    "magnéto": "M", "magneto": "M", "magnétophone": "M", "m": "M",
 }
-# Answer count and maximum answer length per appliance (FORMAT.md)
-LIMITS = {"G": (3, 5, 17), "L": (3, 5, 9), "D": (3, 5, 10), "H": (3, 5, 4),
-          "R": (3, 4, 90), "T": (4, 5, 14), "F": (5, 5, 19)}
+# Answer count and maximum answer length per appliance: the ranges the CD's own
+# questions use (FORMAT.md)
+LIMITS = {"G": (3, 5, 17), "L": (3, 5, 9), "D": (3, 6, 10), "H": (3, 6, 4),
+          "R": (3, 4, 92), "T": (3, 5, 14), "F": (4, 6, 19)}
 INFO_ORDER = ["G", "L", "T", "R", "H", "D", "F"]
-MAX_QUESTION = 180
+MAX_QUESTION = 182
 MIN_PER_APPLIANCE = 5
 FIRST_QUESTION_MEMBER = 4
 LAST_QUESTION_MEMBER = 4999
@@ -107,6 +110,9 @@ def check(appliances, warnings):
     """Validate the questions; drop the bad ones with a warning."""
     kept = {}
     for letter, questions in appliances.items():
+        if letter not in LIMITS:
+            warnings.append(f"section magnéto ignorée ({len(questions)} questions) : ses réponses sont des sons")
+            continue
         lo, hi, maxlen = LIMITS[letter]
         for q in questions:
             where = q["line"]
@@ -130,8 +136,6 @@ def check(appliances, warnings):
                     problem = f"{len(q['good'])} bonnes réponses cochées (il en faut une)"
                 elif any(len(a) > maxlen for a in q["answers"]):
                     problem = f"une réponse dépasse {maxlen} caractères"
-                elif letter == "H" and not all(re.fullmatch(r"\d+", a) for a in q["answers"]):
-                    problem = "l'horloge n'accepte que des nombres"
             texts = [q["text"]] + [s for a in q["answers"] for s in (a if isinstance(a, tuple) else (a,))]
             if not problem:
                 for t in texts:

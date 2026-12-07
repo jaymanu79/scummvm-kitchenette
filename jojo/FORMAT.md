@@ -21,7 +21,7 @@ Le nom de la série apparaît dans la liste qu'on fait défiler quand on tombe s
 ### Longueurs
 
 Les questions s'affichent dans un cadre de 4 à 5 lignes. La moitié des questions du CD font moins de 55 caractères,
-95 % moins de 120. Le maximum rencontré est 180 : au-delà, le texte risque de déborder.
+95 % moins de 120. Le maximum rencontré est 182 : au-delà, le texte risque de déborder.
 Les réponses sont dessinées avec l'alphabet de chaque appareil : les longueurs maximales indiquées sont
 les plus longues du CD, à respecter (une réponse trop longue sort de son emplacement).
 Seuls les caractères dessinés dans les alphabets du jeu s'affichent : lettres, chiffres, accents français,
@@ -39,19 +39,21 @@ ponctuation courante. Éviter les symboles rares et les emojis.
   Le symbole € n'existait pas en 1997 : l'emplacement correspondant des alphabets n'est pas un €.
   L'outil signalera tout caractère impossible au lieu de l'afficher de travers.
 
+Limites relevées sur les 788 questions du CD (`cd2md.py`) :
+
 | Appareil | Réponses | Longueur max d'une réponse |
 |---|---|---|
 | Grille-pain (G) | 3 à 5 | 17 |
 | Machine à laver (L) | 3 à 5 | 9 |
-| Platine disque (D) | 3 à 5 | 10 |
-| Horloge (H) | 3 à 5 | 4 |
-| Radio (R) | 3 à 4 | 90 |
-| Théière (T) | 4 à 5 | 14 |
-| Frigo (F) | 5 paires | 19 de chaque côté (titre : 44 conseillé, 77 max) |
+| Platine disque (D) | 3 à 6 | 10 |
+| Horloge (H) | 3 à 6 | 4 |
+| Radio (R) | 3 à 4 | 92 |
+| Théière (T) | 3 à 5 | 14 |
+| Frigo (F) | 4 à 6 paires (5 le plus souvent) | 19 de chaque côté (titre : 44 conseillé, 77 max) |
 
 Particularités :
 
-- **Horloge** : des nombres (années, quantités), 5 réponses de préférence. Les réponses sont toujours mélangées.
+- **Horloge** : surtout des nombres (années, quantités), parfois des mesures courtes comme « 1m85 », « 4H55 » ou « 99e » ; 5 réponses de préférence. Les réponses sont toujours mélangées.
 - **Platine disque** : les réponses sont mélangées.
 - **Radio** : les réponses peuvent être de vraies phrases, affichées sur plusieurs lignes. Idéal pour l'humour.
 - **Théière** : le plus souvent « trouver l'intrus ».
@@ -156,7 +158,7 @@ maximale : le texte ne doit pas dépasser leur dernier tiret. Elles peuvent rest
 - [ ] 
 ```
 
-### Platine disque (3 à 5 réponses, 10 caractères max)
+### Platine disque (3 à 6 réponses, 10 caractères max)
 
 ```markdown
 ## Platine disque
@@ -171,7 +173,7 @@ maximale : le texte ne doit pas dépasser leur dernier tiret. Elles peuvent rest
 - [ ] 
 ```
 
-### Horloge (3 à 5 réponses, 4 caractères max)
+### Horloge (3 à 6 réponses, 4 caractères max)
 
 ```markdown
 ## Horloge
@@ -186,7 +188,7 @@ maximale : le texte ne doit pas dépasser leur dernier tiret. Elles peuvent rest
 - [ ] 
 ```
 
-### Radio (3 à 4 réponses, 90 caractères max)
+### Radio (3 à 4 réponses, 92 caractères max)
 
 ```markdown
 ## Radio
@@ -200,7 +202,7 @@ maximale : le texte ne doit pas dépasser leur dernier tiret. Elles peuvent rest
 - [ ] 
 ```
 
-### Théière (4 à 5 réponses, 14 caractères max)
+### Théière (3 à 5 réponses, 14 caractères max)
 
 ```markdown
 ## Théière
@@ -215,7 +217,7 @@ maximale : le texte ne doit pas dépasser leur dernier tiret. Elles peuvent rest
 - [ ] 
 ```
 
-### Frigo (5 paires, 19 caractères max de chaque côté)
+### Frigo (4 à 6 paires, 19 caractères max de chaque côté)
 
 ```markdown
 ## Frigo
@@ -231,6 +233,18 @@ maximale : le texte ne doit pas dépasser leur dernier tiret. Elles peuvent rest
 ```
 
 Pour le frigo, écrire chaque paire `- gauche = droite`, la partie droite commençant sous le second trait.
+
+## Questions du CD
+
+`cd2md.py` écrit les 788 questions du CD dans ce format, un fichier par thème, avec la référence de chaque
+question et les suites de questions liées :
+
+```sh
+python3 jojo/cd2md.py /chemin/du/jeu/DATA/listQ.cxt sortie/
+```
+
+Les fichiers obtenus se reconvertissent avec `md2jojo.py`, sauf la section magnéto (réponses sonores). Ces
+questions appartiennent aux auteurs du jeu : elles ne sont pas publiées dans ce dépôt.
 
 ## Convertir en série jouable
 
