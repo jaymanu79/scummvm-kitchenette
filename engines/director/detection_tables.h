@@ -8819,7 +8819,9 @@ static const DirectorGameDescription gameDescriptions[] = {
 	WINGAME1_l("kcd", "K15 2001", "V_Fi.exe", "t:2fa05adc6cbc2c46702d4992a82f932b", 1704035, Common::FI_FIN, 602),
 
 	// Requires installation: the projector and Xtras come from Installation.EXE
-	WINGAME1_l("kitchenette", "", "Kitchenette.exe", "t:af0271696f70b8803a687cefe7989a13", 2312827, Common::FR_FRA, 600),
+	// Kitchenette fork: the game is fully playable here, no "not fully supported" warning
+	{ { "kitchenette", "", AD_ENTRY1s("Kitchenette.exe", "t:af0271696f70b8803a687cefe7989a13", 2312827), Common::FR_FRA,
+		Common::kPlatformWindows, ADGF_NO_FLAGS, GUIO1(GUIO_NOASPECT) }, GID_GENERIC, 600 },
 
 	// Mac version requires installation
 	MACGAME1("kingandi", "", "The King and I Thinking Adv", "r:ef18d569c3cb7700367427cfc9150656",  115776, 602),

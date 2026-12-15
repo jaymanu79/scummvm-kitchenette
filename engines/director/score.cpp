@@ -23,6 +23,7 @@
 
 #include "common/config-manager.h"
 #include "common/file.h"
+#include "graphics/cursorman.h"
 #include "common/rational.h"
 #include "common/memstream.h"
 #include "common/punycode.h"
@@ -664,6 +665,13 @@ void Score::updateNextFrameTime() {
 }
 
 void Score::update() {
+#ifdef __ANDROID__
+	// Kitchenette fork: the game is played with the buzzer keys only; on a phone or a
+	// TV box, the pointer of the touch or remote mouse emulation just covers the screen
+	static const bool hidePointer = g_director->getGameId() && !strcmp(g_director->getGameId(), "kitchenette");
+	if (hidePointer && CursorMan.isVisible())
+		CursorMan.showMouse(false);
+#endif
 	if (_activeFade) {
 		_activeFade = _soundManager->fadeChannels();
 	}

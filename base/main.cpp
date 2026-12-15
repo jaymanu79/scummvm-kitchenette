@@ -755,6 +755,19 @@ extern "C" int scummvm_main(int argc, const char * const argv[]) {
 			extensionSupportString[neonSupport].c_str());
 	}
 
+	// Kitchenette fork: when no game was specified and Kitchenette has been added,
+	// start it straight away instead of showing the launcher (on a TV box, the
+	// launcher is one more screen to get through with the remote). Returning to the
+	// launcher from the game still shows it.
+	if (nullptr == ConfMan.getActiveDomain() && !ConfMan.hasKey("dump_all_dialogs")) {
+		for (auto &domain : ConfMan.getGameDomains()) {
+			if (domain._value.getValOrDefault("gameid") == "kitchenette" && domain._value.contains("path")) {
+				ConfMan.setActiveDomain(domain._key);
+				break;
+			}
+		}
+	}
+
 	// Unless a game was specified, show the launcher dialog
 	if (nullptr == ConfMan.getActiveDomain() && !ConfMan.hasKey("dump_all_dialogs"))
 		launcherDialog();
